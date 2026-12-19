@@ -1,0 +1,10 @@
+{
+  "generated_at": null,
+  "counts": {"created": 0, "ready": 0, "published": 0, "failed": 0},
+  "videos": [],
+  "latest_run": null,
+  "platforms": {"youtube": false, "instagram": false},
+  "hosted": false,
+  "repository_url": "",
+  "schedule_utc": "07:25"
+}

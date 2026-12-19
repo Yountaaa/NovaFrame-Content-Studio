@@ -1,0 +1,41 @@
+name: NovaFrame quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: novaframe-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v7
+
+      - name: Prepare Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install the project and test tools
+        run: python -m pip install --upgrade pip && python -m pip install '.[dev]'
+
+      - name: Run automated tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Check Python syntax
+        run: python -m compileall -q src tests
+
+      - name: Check dashboard syntax
+        run: node --check site/dashboard.js

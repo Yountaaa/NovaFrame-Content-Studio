@@ -1,0 +1,55 @@
+[brand]
+name = "NovaFrame"
+tagline = "Big ideas, beautifully in motion."
+language = "en"
+secondary_language = "fr"
+accent = "#56E0C2"
+background = "#07111F"
+highlight = "#F4B860"
+
+[production]
+daily_target = 10
+max_daily_videos = 10
+max_per_run = 10
+width = 1080
+height = 1920
+fps = 30
+max_duration_seconds = 160
+retry_limit = 2
+resolution_mode = "full"
+publish_enabled = false
+approved_source_only = true
+minimum_source_summary_chars = 80
+candidate_cooldown_days = 45
+
+[voice]
+engine = "piper"
+language = "en"
+model = "en_US-joe-medium"
+model_license = "CC0"
+french_model = "fr_FR-mls-medium"
+french_model_license = "CC BY 4.0"
+
+[ai]
+provider = "cloudflare_workers_ai"
+model = "@cf/google/gemma-4-26b-a4b-it"
+max_output_tokens = 240
+fallback_to_templates = true
+
+[automation]
+schedule_utc = "07:25"
+artifact_retention_days = 7
+max_artifact_video_mb = 25
+
+[platforms.youtube]
+enabled = false
+privacy_status = "private"
+category_id = "27"
+max_uploads_per_day = 10
+max_per_run = 10
+
+[platforms.instagram]
+enabled = false
+max_posts_per_day = 10
+max_per_run = 10
+media_url_mode = "temporary_github_pages"
