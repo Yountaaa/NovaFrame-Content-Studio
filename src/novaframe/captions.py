@@ -16,7 +16,7 @@ def _wrap(text: str) -> list[str]:
     current = ""
     for word in words:
         if len(word) > MAX_LINE_CHARS:
-            word = word[:MAX_LINE_CHARS]
+            raise ValueError(f"Subtitle word exceeds {MAX_LINE_CHARS} characters")
         candidate = f"{current} {word}".strip()
         if len(candidate) <= MAX_LINE_CHARS:
             current = candidate
@@ -44,18 +44,22 @@ def _sentences(text: str) -> list[str]:
     pieces = re.split(r"(?<=[.!?])\s+", text.strip())
     output: list[str] = []
     for piece in pieces:
-        words = piece.split()
-        # Cap caption duration and keep lines scannable on a phone.
+        # Split by actual greedy wrapping, not only total length: two lines can
+        # overflow even when their combined text is under 60 chars because each
+        # line has its own unused space at the end.
         chunk: list[str] = []
-        size = 0
-        for word in words:
-            add_size = len(word) + (1 if chunk else 0)
-            if chunk and size + add_size > MAX_LINE_CHARS * MAX_LINES:
+        for word in piece.split():
+            candidate = " ".join([*chunk, word])
+            try:
+                _wrap(candidate)
+            except ValueError:
+                if not chunk:
+                    raise
                 output.append(" ".join(chunk))
-                chunk, size = [], 0
-                add_size = len(word)
-            chunk.append(word)
-            size += add_size
+                chunk = [word]
+                _wrap(word)
+            else:
+                chunk.append(word)
         if chunk:
             output.append(" ".join(chunk))
     return output

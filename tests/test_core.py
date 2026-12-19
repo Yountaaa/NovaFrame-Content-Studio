@@ -99,6 +99,25 @@ class ScriptAndVisualTests(unittest.TestCase):
                 self.assertLessEqual(len(lines), 2)
                 self.assertTrue(all(len(line) <= 30 for line in lines))
 
+    def test_subtitles_split_when_greedy_wrapping_would_create_three_lines(self):
+        with project_temp_dir() as temp:
+            path = Path(temp) / "captions.srt"
+            text = " ".join(["abcdefghij"] * 10)
+            cues = write_srt(text, 12.0, path)
+            self.assertGreater(len(cues), 1)
+            self.assertEqual(" ".join(cue["text"].replace("\n", " ") for cue in cues), text)
+            self.assertEqual(_check_subtitles(path, 12.0), len(cues))
+
+    def test_all_sample_scripts_fit_the_mobile_subtitle_safe_area(self):
+        ideas = load_seed_ideas(ROOT / "data" / "seed_ideas.json")
+        with project_temp_dir() as temp:
+            for index, idea in enumerate(ideas):
+                script = build_script(idea, language="en", use_ai=False)
+                path = Path(temp) / f"sample-{index}.srt"
+                cues = write_srt(script["text"], 35.0, path)
+                self.assertTrue(all(len(cue["text"].splitlines()) <= 2 for cue in cues), idea["title"])
+                _check_subtitles(path, 35.0)
+
     def test_procedural_frame_is_animated_and_has_expected_rgb_dimensions(self):
         idea = {"visual": "rings"}
         first = draw_visual_frame(idea, 0, 12, 42)
