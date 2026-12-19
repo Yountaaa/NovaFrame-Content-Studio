@@ -17,6 +17,8 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      NOVAFRAME_PROJECT_ROOT: ${{ github.workspace }}
     steps:
       - name: Check out the project
         uses: actions/checkout@v7

@@ -35,6 +35,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy-final.outputs.page_url }}
     env:
+      NOVAFRAME_PROJECT_ROOT: ${{ github.workspace }}
       PUBLISH_ENABLED: ${{ vars.AUTO_PUBLISH || 'false' }}
       YOUTUBE_ENABLED: ${{ vars.YOUTUBE_ENABLED || 'false' }}
       INSTAGRAM_ENABLED: ${{ vars.INSTAGRAM_ENABLED || 'false' }}

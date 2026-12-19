@@ -16,7 +16,7 @@ from novaframe.db import Database, video_key
 from novaframe.pipeline import clear_instagram_media, generate, publish_ready, stage_instagram_media
 from novaframe.publish import instagram, youtube
 from novaframe.quality import _check_audio, _check_subtitles, validate_video
-from novaframe.settings import read_config
+from novaframe.settings import _resolve_project_root, read_config
 from novaframe.sources import discover_official_candidates, load_seed_ideas, parse_feed
 from novaframe.voice import synthesize
 from novaframe.visuals import draw_visual_frame
@@ -39,6 +39,12 @@ def project_temp_dir():
 
 
 class SourceAndScriptTests(unittest.TestCase):
+    def test_project_root_uses_the_github_checkout_directory(self):
+        with project_temp_dir() as temp:
+            expected = Path(temp).resolve()
+            with patch.dict(os.environ, {"NOVAFRAME_PROJECT_ROOT": "", "GITHUB_WORKSPACE": str(expected)}):
+                self.assertEqual(_resolve_project_root(), expected)
+
     def test_ten_source_linked_seeds_generate_distinct_short_scripts(self):
         ideas = load_seed_ideas(ROOT / "data" / "seed_ideas.json")
         self.assertEqual(len(ideas), 10)

@@ -9,7 +9,23 @@ from pathlib import Path
 from typing import Any
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+def _resolve_project_root() -> Path:
+    """Find the checked-out project even when the CLI runs from site-packages."""
+    configured_root = os.getenv("NOVAFRAME_PROJECT_ROOT", "").strip()
+    workflow_root = os.getenv("GITHUB_WORKSPACE", "").strip()
+    if configured_root or workflow_root:
+        return Path(configured_root or workflow_root).expanduser().resolve()
+
+    module_root = Path(__file__).resolve().parents[2]
+    if (module_root / "config.toml").is_file():
+        return module_root
+    current_root = Path.cwd()
+    if (current_root / "config.toml").is_file():
+        return current_root.resolve()
+    return module_root
+
+
+PROJECT_ROOT = _resolve_project_root()
 
 
 def read_config(path: Path | None = None) -> dict[str, Any]:

@@ -2,17 +2,18 @@
 
 **Run date:** 19 December 2026  
 **Local environment:** Windows, Python 3.12.14  
-**Result:** 27 automated tests passed; static Python and JavaScript syntax checks passed.
+**Result:** 28 automated tests passed; static Python and JavaScript syntax checks passed.
 
 ## What passed
 
-- `python -m unittest discover -s tests -v` — 27 tests passed.
+- `python -m unittest discover -s tests -v` — 28 tests passed.
 - `python -m compileall -q src tests` — all Python modules compiled.
 - `node --check site/dashboard.js` — dashboard JavaScript syntax passed.
 - `python -m novaframe.cli --help` — command-line entry point opened successfully.
 - Mocked end-to-end pipeline simulation — processed a batch of ten distinct source-backed video records and exercised quality, review, retry, and publication controls.
 - Daily generation-cap test — a second request after ten successful videos is blocked before rendering; the dashboard reports the remaining 24-hour generation quota.
 - Source-shortage handling — the run report and dashboard explain when fewer eligible topics are available than requested.
+- GitHub checkout-root test — installed CLI commands resolve `config.toml` from the checked-out project instead of Python's installation directory.
 - Recovery test — a quarantined video can retry on a later run using the same stable ID and complete after a temporary voice failure.
 - Workflow guard test — manual sample runs are blocked from every publishing and Instagram media-staging step.
 - Local diagnostics test — credential presence is reported without printing credential values.
