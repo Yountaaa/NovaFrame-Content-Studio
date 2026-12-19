@@ -312,11 +312,13 @@ class SafetyAndPipelineTests(unittest.TestCase):
                 "NOVAFRAME_OUTPUT_DIR": str(root / "output"),
                 "NOVAFRAME_QUARANTINE_DIR": str(root / "quarantine"),
             }
-            with patch.dict(os.environ, env, clear=False):
+            with patch.dict(os.environ, env, clear=False), \
+                    patch("novaframe.diagnostics.importlib.util.find_spec", return_value=object()), \
+                    patch("novaframe.diagnostics._available", return_value=True):
                 report = diagnose(root)
             safe_report = json.dumps(report)
             self.assertTrue(report["credential_presence"]["YouTube credential present"])
-            self.assertEqual(report["status"], "needs_setup")
+            self.assertEqual(report["status"], "ready")
             self.assertNotIn("credential-value-must-not-appear", safe_report)
 
     def test_review_mode_does_not_publish_without_explicit_opt_in(self):
