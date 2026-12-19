@@ -11,6 +11,25 @@ from pathlib import Path
 from typing import Any
 
 
+_TITLE_STOPWORDS = {
+    "a", "an", "the", "and", "or", "but", "if", "as", "at", "by", "for", "from",
+    "in", "into", "of", "on", "to", "up", "with", "is", "are", "was", "were", "be",
+    "been", "being", "this", "that", "these", "those", "it", "its", "you", "your",
+    "we", "they", "them", "he", "she", "our", "their", "can", "could", "do", "does",
+    "did", "why", "how", "what", "where", "when", "who", "which",
+}
+
+
+def _title_matches_narration(title: str, narration: str) -> bool:
+    """Require at least one meaningful shared term, including short names like Sun."""
+    title_terms = {
+        word.casefold() for word in re.findall(r"[A-Za-z0-9]+", title)
+        if word.casefold() not in _TITLE_STOPWORDS
+    }
+    narration_terms = {word.casefold() for word in re.findall(r"[A-Za-z0-9]+", narration)}
+    return not title_terms or bool(title_terms.intersection(narration_terms))
+
+
 def _probe(path: Path, ffprobe: str) -> dict[str, Any]:
     command = [
         ffprobe, "-v", "error", "-show_entries",
@@ -65,9 +84,7 @@ def validate_video(path: Path, wav_path: Path, srt_path: Path, script: dict[str,
         raise ValueError("Source link is missing or not HTTPS")
     if not idea.get("title") or len(idea["title"]) > 100:
         raise ValueError("Video title is missing or exceeds 100 characters")
-    title_terms = {word.casefold() for word in re.findall(r"[A-Za-z0-9]+", idea["title"]) if len(word) > 3}
-    script_terms = {word.casefold() for word in re.findall(r"[A-Za-z0-9]+", script["text"]) if len(word) > 3}
-    if title_terms and not title_terms.intersection(script_terms):
+    if not _title_matches_narration(idea["title"], script["text"]):
         raise ValueError("Title does not appear to match the narration")
     sentences = re.split(r"(?<=[.!?])\s+", script["text"])
     normalized = [re.sub(r"\W+", " ", sentence.casefold()).strip() for sentence in sentences if sentence.strip()]

@@ -15,6 +15,7 @@
 - Source-shortage handling — the run report and dashboard explain when fewer eligible topics are available than requested.
 - GitHub checkout-root test — installed CLI commands resolve `config.toml` from the checked-out project instead of Python's installation directory.
 - Subtitle regression tests — all ten sample scripts fit the two-line mobile safe area; word content is preserved when a cue needs to split.
+- Title-to-narration check — all ten sample titles now match a meaningful narration term, including short proper names such as “Sun”.
 - Recovery test — a quarantined video can retry on a later run using the same stable ID and complete after a temporary voice failure.
 - Workflow guard test — manual sample runs are blocked from every publishing and Instagram media-staging step.
 - Local diagnostics test — credential presence is reported without printing credential values.

@@ -15,7 +15,7 @@ from novaframe.captions import write_srt
 from novaframe.db import Database, video_key
 from novaframe.pipeline import clear_instagram_media, generate, publish_ready, stage_instagram_media
 from novaframe.publish import instagram, youtube
-from novaframe.quality import _check_audio, _check_subtitles, validate_video
+from novaframe.quality import _check_audio, _check_subtitles, _title_matches_narration, validate_video
 from novaframe.settings import _resolve_project_root, read_config
 from novaframe.sources import discover_official_candidates, load_seed_ideas, parse_feed
 from novaframe.voice import synthesize
@@ -53,6 +53,8 @@ class SourceAndScriptTests(unittest.TestCase):
         self.assertTrue(all(script["word_count"] <= 105 for script in scripts))
         self.assertTrue(all(script["source_url"].startswith("https://") for script in scripts))
         self.assertTrue(all(script["claims"] and script["claims"][0]["source_url"] == script["source_url"] for script in scripts))
+        for idea, script in zip(ideas, scripts):
+            self.assertTrue(_title_matches_narration(idea["title"], script["text"]), idea["title"])
 
     def test_french_is_explicitly_blocked_until_translation_service_is_connected(self):
         idea = load_seed_ideas(ROOT / "data" / "seed_ideas.json")[0]
